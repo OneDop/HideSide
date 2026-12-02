@@ -1,36 +1,128 @@
 # HideSide
 
-A personal Android app that hides parts of the **Instagram** app:
+**Use Instagram for messages and Stories without getting pulled into the feed.**
 
-- Home feed posts (Stories stay visible)
-- Reels tab
-- Explore grid (search still works)
-- Reels opened from DMs, links and profiles
+HideSide is a small Android app that covers the distracting parts of the Instagram app with a plain dark panel:
 
-Each one has its own switch in the app.
+| Hidden | Still works |
+|---|---|
+| Home feed posts | Stories row |
+| Reels tab | Messages (DMs) |
+| Explore grid | Search (type to find someone) |
+| Reels opened from DMs, links and profiles | Profiles, your own profile, posting |
+
+You can turn each part on or off separately. While something is hidden, sound is muted, so videos playing underneath stay silent.
+
+It's free, open source, and runs entirely on your phone. It has no internet permission, no accounts and no tracking.
+
+> Not affiliated with, endorsed by, or connected to Instagram or Meta.
+
+---
 
 ## How it works
-Android won't let one app change another app's code. Instead, HideSide runs an **Accessibility Service**. It reads Instagram's on-screen view tree, works out which screen you're on (`ScreenDetector.kt`), and draws an opaque panel over the distracting part (`OverlayController.kt`). It reads nothing from other apps and sends nothing over the network.
 
-## Build and install
-Use Android Studio, or a terminal from the project folder with JDK 17+:
+Android doesn't let one app change another app's code, so HideSide can't remove anything from Instagram. Instead it uses Android's **Accessibility Service** API:
 
+1. It reads the structure of Instagram's screen (tab bar, Stories row, Reels viewer and so on). It doesn't read any other app.
+2. It works out which screen you're on ([`ScreenDetector.kt`](app/src/main/java/com/hideside/app/ScreenDetector.kt)).
+3. It draws an opaque panel over the part to hide ([`OverlayController.kt`](app/src/main/java/com/hideside/app/OverlayController.kt)). The panel also blocks touches, so the hidden content can't be scrolled.
+4. While the panel is showing, it mutes media sound ([`AudioMuter.kt`](app/src/main/java/com/hideside/app/AudioMuter.kt)) and restores it when the panel goes away. If media was already muted, it leaves it alone.
+
+## Requirements
+
+- Android 8.0 (API 26) or newer. Android 13+ is recommended because screen detection is more reliable there.
+- The Instagram app (`com.instagram.android`)
+- To build it: [Android Studio](https://developer.android.com/studio), or JDK 17+ and the Android SDK
+
+Tested on a Samsung Galaxy A54 (Android 16) with Instagram 457.
+
+## Install
+
+There's no Play Store release. Google Play doesn't allow this kind of Accessibility use, so you build it and install it yourself.
+
+### Option A: Android Studio
+1. Clone the repo and open the folder in Android Studio.
+2. Plug in your phone with [USB debugging](https://developer.android.com/studio/debug/dev-options) enabled.
+3. Press **Run**.
+
+### Option B: command line (Windows)
 ```powershell
-.\gradlew.bat testDebugUnitTest assembleDebug
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r app\build\outputs\apk\debug\app-debug.apk
+git clone https://github.com/OneDop/HideSide.git
+cd HideSide
+.\gradlew.bat assembleDebug
+adb install -r app\build\outputs\apk\debug\app-debug.apk
+```
+On macOS or Linux, use `./gradlew assembleDebug`.
+
+If Gradle can't find the Android SDK, create a `local.properties` file in the project root:
+```properties
+sdk.dir=C\:\\Users\\YOU\\AppData\\Local\\Android\\Sdk
 ```
 
-Then, on the phone:
-1. Open **HideSide** and tap **Open Accessibility settings**. Find HideSide and turn it on.
-2. On **Android 13+**, HideSide may show up greyed out as a "Restricted setting". If it does, go to **App info → ⋮ → Allow restricted settings** and try step 1 again.
+## Set up on the phone
+
+1. Open **HideSide** and tap **Open Accessibility settings**.
+2. Find **HideSide** (on Samsung it's under *Installed apps*) and turn it on.
+3. **Android 13 and newer:** if HideSide is greyed out and says *Restricted setting*, go back to HideSide and tap **Open App info → ⋮ (top right) → Allow restricted settings**. Then repeat step 2.
+4. Open Instagram.
+
+The switches in the HideSide app take effect immediately:
+
+- **HideSide on** turns everything on or off at once.
+- **Home feed posts** covers everything below the Stories row.
+- **Reels tab** covers the Reels tab.
+- **Explore grid** covers the suggestion grid under the search bar.
+- **Reels opened from DMs, links and profiles** covers full-screen reels outside the Reels tab. The panel has a **Go back** button.
+- **Mute sound while something is hidden** mutes media sound while a panel is showing.
+
+## Privacy
+
+- HideSide only acts on Instagram's screen. It ignores other apps' content, except to notice when you leave Instagram.
+- It stores only your switch settings, on the phone.
+- It doesn't ask for the internet permission, so it can't send anything anywhere.
+- **Debug builds** (what `assembleDebug` produces) log the structure of Instagram's screens to logcat to help with debugging (see below). That log can include short pieces of on-screen text such as usernames. It stays on your phone and is readable over USB debugging. If you don't want it, build a release APK, which logs nothing (`.\gradlew.bat assembleRelease`, then [sign it](https://developer.android.com/studio/publish/app-signing)).
+
+## Known limitations
+
+- **Mute affects all media sound**, not only Instagram. Music from another app pauses or goes quiet while you're on a hidden Instagram screen.
+- **Instagram updates can break detection.** Instagram's internal view names aren't public and sometimes change. See the next section.
+- **Only English content descriptions are used as a fallback.** Detection mainly uses view IDs, which don't depend on language. If those change and your phone isn't in English, the fallback won't match.
+- **Switching tabs:** the panel stays up for 0.6 s after you leave a hidden screen, so the feed doesn't flash through during Instagram's animations.
 
 ## When Instagram updates and something stops being hidden
-Instagram's internal view IDs aren't documented and they can change. A debug build logs every new Instagram screen:
 
-```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" logcat -s HideSide HideSideDump
+1. Install a debug build and connect your phone over USB.
+2. Run:
+   ```powershell
+   adb logcat -s HideSide HideSideDump
+   ```
+3. Open the Instagram screen that isn't hidden. `HideSide` lines show what was detected (`screen -> HOME_FEED`, `NONE`, …). `HideSideDump` lines show Instagram's view tree with IDs, for example `feed_tab … [SELECTED]`, `reels_tray_container`, `clips_viewer_view_pager`.
+4. Update the ID sets at the top of [`ScreenDetector.kt`](app/src/main/java/com/hideside/app/ScreenDetector.kt), and add a case to [`ScreenDetectorTest.kt`](app/src/test/java/com/hideside/app/ScreenDetectorTest.kt).
+5. Run the tests:
+   ```powershell
+   .\gradlew.bat testDebugUnitTest
+   ```
+
+Pull requests with updated IDs are welcome. Include your Instagram version, which is shown in *Settings → Apps → Instagram*.
+
+## Project structure
+
+```
+app/src/main/java/com/hideside/app/
+├── HideSideService.kt    Accessibility service: listens to Instagram, runs detection, shows/hides the panel
+├── ScreenDetector.kt     Rules that decide what to cover (pure Kotlin, unit-tested)
+├── NodeSnapshot.kt       Plain copy of the screen tree used by the detector
+├── AndroidNodes.kt       Copies Android's AccessibilityNodeInfo into NodeSnapshot + debug dumper
+├── OverlayController.kt  Draws the panel (TYPE_ACCESSIBILITY_OVERLAY, no "draw over apps" permission needed)
+├── HideGrace.kt          Short delay before uncovering, to avoid flashes while switching tabs
+├── AudioMuter.kt         Mutes/restores media sound while a panel is up
+├── BlockPrefs.kt         Switch settings
+└── MainActivity.kt       Settings screen
 ```
 
-Open the screen that isn't hidden, look in the dump for the IDs (for example `feed_tab [SELECTED]`, `reels_tray_container`, `clips_viewer_view_pager`), and update the ID sets at the top of `ScreenDetector.kt`. Add a test for it in `ScreenDetectorTest.kt`.
+## Contributing
 
-Google Play doesn't allow this kind of Accessibility use, so the app is meant to be sideloaded for personal use.
+Issues and pull requests are welcome, especially for:
+- updated view IDs after an Instagram update
+- detection for other languages
+- an option to blur the hidden area instead of covering it with a solid panel
