@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round dot inside the track: grey when off, white when on. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <inset android:inset="8dp">
+            <shape android:shape="oval">
+                <solid android:color="@android:color/white" />
+                <size android:width="18dp" android:height="18dp" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset android:inset="8dp">
+            <shape android:shape="oval">
+                <solid android:color="@color/switch_thumb_off" />
+                <size android:width="18dp" android:height="18dp" />
+            </shape>
+        </inset>
+    </item>
+</selector>

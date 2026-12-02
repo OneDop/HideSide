@@ -72,8 +72,10 @@ The switches in the HideSide app take effect immediately:
 - **Home feed posts** covers everything below the Stories row.
 - **Reels tab** covers the Reels tab.
 - **Explore grid** covers the suggestion grid under the search bar.
-- **Reels opened from DMs, links and profiles** covers full-screen reels outside the Reels tab. The panel has a **Go back** button.
-- **Mute sound while something is hidden** mutes media sound while a panel is showing.
+- **Reels elsewhere** covers full-screen reels opened from DMs, links and profiles. The panel has a **Go back** button.
+- **Mute while hidden** mutes media sound while a panel is showing.
+
+The **Status** section at the top shows whether the accessibility service is running. Tap it to open Accessibility settings.
 
 ## Privacy
 

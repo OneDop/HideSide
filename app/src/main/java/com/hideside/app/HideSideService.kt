@@ -33,7 +33,7 @@ class HideSideService : AccessibilityService(), SharedPreferences.OnSharedPrefer
     override fun onServiceConnected() {
         super.onServiceConnected()
         prefs = BlockPrefs(this).also { it.register(this) }
-        overlay = OverlayController(this) { performGlobalAction(GLOBAL_ACTION_BACK) }
+        overlay = OverlayController(this) { target -> onOverlayButton(target) }
         muter = AudioMuter(this).also { it.setMuted(false) } // undo a mute left by a crash
         Log.i(TAG, "service connected")
     }
@@ -53,6 +53,7 @@ class HideSideService : AccessibilityService(), SharedPreferences.OnSharedPrefer
     override fun onDestroy() {
         handler.removeCallbacks(evaluateRunnable)
         handler.removeCallbacks(recheckRunnable)
+        handler.removeCallbacks(backCheckRunnable)
         overlay?.hide()
         muter?.setMuted(false)
         prefs?.unregister(this)
@@ -127,6 +128,46 @@ class HideSideService : AccessibilityService(), SharedPreferences.OnSharedPrefer
         }
     }
 
+    // ---- overlay button ------------------------------------------------------------------------
+
+    private var backRetriesLeft = 0
+    private val backCheckRunnable = Runnable { checkBackWorked() }
+
+    private fun onOverlayButton(target: BlockTarget) {
+        if (backRetriesLeft > 0) return // a back sequence is already running; ignore double taps
+        when (target) {
+            // Reels tab: jump straight to the Home tab (Back alone could close Instagram).
+            BlockTarget.REELS_TAB -> if (!clickInstagramTab("feed_tab")) performGlobalAction(GLOBAL_ACTION_BACK)
+            // Full-screen reel: press Back, then make sure we actually left the reel. Instagram
+            // sometimes needs a second Back (first one closes the caption/comments or a sheet).
+            else -> {
+                backRetriesLeft = MAX_BACK_RETRIES
+                performGlobalAction(GLOBAL_ACTION_BACK)
+                handler.postDelayed(backCheckRunnable, BACK_CHECK_MS)
+            }
+        }
+    }
+
+    private fun checkBackWorked() {
+        if (lastTarget == BlockTarget.REELS_FULLSCREEN && backRetriesLeft > 0) {
+            backRetriesLeft--
+            Log.i(TAG, "still on a reel after Back; pressing Back again")
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            if (backRetriesLeft > 0) handler.postDelayed(backCheckRunnable, BACK_CHECK_MS)
+        } else {
+            backRetriesLeft = 0
+        }
+    }
+
+    private fun clickInstagramTab(shortId: String): Boolean = try {
+        rootInActiveWindow
+            ?.findAccessibilityNodeInfosByViewId("${ScreenDetector.INSTAGRAM}:id/$shortId")
+            ?.firstOrNull()
+            ?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) == true
+    } catch (e: Exception) {
+        false
+    }
+
     private fun maybeDump(snapshot: NodeSnapshot) {
         val now = SystemClock.uptimeMillis()
         val sig = NodeDumper.signature(snapshot)
@@ -142,6 +183,8 @@ class HideSideService : AccessibilityService(), SharedPreferences.OnSharedPrefer
         const val THROTTLE_MS = 200L
         const val HIDE_GRACE_MS = 600L
         const val KEEPALIVE_MS = 500L
+        const val BACK_CHECK_MS = 900L
+        const val MAX_BACK_RETRIES = 2
         const val DUMP_INTERVAL_MS = 1500L
     }
 }
