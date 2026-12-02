@@ -39,9 +39,19 @@ Android doesn't let one app change another app's code, so HideSide can't remove 
 
 Tested on a Samsung Galaxy A54 (Android 16) with Instagram 457.
 
-## Install
+## Download
 
-There's no Play Store release. Google Play doesn't allow this kind of Accessibility use, so you build it and install it yourself.
+Get the latest APK from the **[Releases page](https://github.com/OneDop/HideSide/releases/latest)**.
+
+1. On your phone, open the release and download `HideSide-vX.Y.apk`.
+2. Open the downloaded file. If Android asks, allow your browser or file manager to **install unknown apps**.
+3. Follow [Set up on the phone](#set-up-on-the-phone) below.
+
+There's no Play Store release, because Google Play doesn't allow this kind of Accessibility use.
+
+> **Updating:** install the new APK over the old one. Your settings are kept. If you previously built HideSide yourself (debug build), uninstall that first, because it's signed with a different key.
+
+## Build it yourself
 
 ### Option A: Android Studio
 1. Clone the repo and open the folder in Android Studio.
@@ -85,7 +95,7 @@ The **Status** section at the top shows whether the accessibility service is run
 - HideSide only acts on Instagram's screen. It ignores other apps' content, except to notice when you leave Instagram.
 - It stores only your switch settings, on the phone.
 - It doesn't ask for the internet permission, so it can't send anything anywhere.
-- **Debug builds** (what `assembleDebug` produces) log the structure of Instagram's screens to logcat to help with debugging (see below). That log can include short pieces of on-screen text such as usernames. It stays on your phone and is readable over USB debugging. If you don't want it, build a release APK, which logs nothing (`.\gradlew.bat assembleRelease`, then [sign it](https://developer.android.com/studio/publish/app-signing)).
+- **Debug builds** (what `assembleDebug` produces) log the structure of Instagram's screens to logcat to help with debugging (see below). That log can include short pieces of on-screen text such as usernames. It stays on your phone and is readable over USB debugging. The APKs on the Releases page are release builds and log nothing. To build one yourself, copy `keystore.properties.example` to `keystore.properties`, point it at your own signing key, and run `.\gradlew.bat assembleRelease`.
 
 ## Known limitations
 
@@ -131,3 +141,7 @@ Issues and pull requests are welcome, especially for:
 - updated view IDs after an Instagram update
 - detection for other languages
 - an option to blur the hidden area instead of covering it with a solid panel
+
+## License
+
+[MIT](LICENSE) © 2026 OneDop
