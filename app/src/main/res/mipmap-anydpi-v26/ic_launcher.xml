@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Logo artwork is drawn at 92dp of the 108dp canvas (8dp inset), which keeps the whole figure
+  inside the 66dp circle every launcher mask is guaranteed to show. The background is the same
+  grey as the artwork, so the edges blend in on any mask shape.
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <foreground>
+        <inset
+            android:drawable="@drawable/ic_logo"
+            android:inset="8dp" />
+    </foreground>
 </adaptive-icon>

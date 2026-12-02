@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FF141414</color>
+    <color name="ic_launcher_background">#FF737373</color>
 
     <!-- Settings screen (always dark) -->
     <color name="bg">#FF121212</color>

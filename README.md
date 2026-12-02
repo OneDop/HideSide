@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="160" alt="HideSide logo"></p>
+
 # HideSide
 
 **Use Instagram for messages and Stories without getting pulled into the feed.**
