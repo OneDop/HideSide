@@ -1,4 +1,5 @@
-<p align="center"><img src="docs/icon.png" width="160" alt="HideSide logo"></p>
+<img width="300" height="300" alt="HideSide" src="https://github.com/user-attachments/assets/d7f16687-d110-4b7e-acaa-ffa741fd5f9b" />
+<p align="center"></p>
 
 # HideSide
 
