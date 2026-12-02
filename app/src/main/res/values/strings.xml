@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HideSide</string>
+    <string name="service_label">HideSide</string>
+    <string name="service_description">HideSide reads the Instagram screen to detect the Home feed, Reels and Explore, and covers them with a panel. It only looks at Instagram, stores nothing and sends nothing anywhere.</string>
+</resources>
